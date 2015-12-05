@@ -228,19 +228,20 @@ linux总进程的结构体定义如下，也有0长数组：
 struct demo *demo = (struct demo *) malloc (sizeof(strcut demo) + LEN);
 这样我们就可以用 demo->follow 来访问结构体demo随后的空间数据。
 当然，我们可以使用指针来达到这样的目的。
-```c  
+
+    ```c  
     struct demo {
     int a;
     char b[256];
     char *follow;
     };
     struct demo *demo = (struct demo *) malloc (sizeof(strcut demo) + LEN);
-```
+    ```
 同样可以达到零长度数组的效果，但是却多分配了一个char指针。如果分配额外数据空间还好，否则就是白白浪费了空间。
 0.  例子  
     C,pasted just now: 
     
-```c
+    ```c
     #include stdio.h
     #include string.h
     int func(char ar[2])
@@ -258,11 +259,11 @@ struct demo *demo = (struct demo *) malloc (sizeof(strcut demo) + LEN);
     
     sizeof=4
     strlen = 5
-````
+    ````
     
 0. 例子
     C,pasted 1 second ago:
-```c  
+    ```c  
     #include stdio.h
     #include string.h
     int func(char ar[2]){ 
@@ -282,9 +283,9 @@ struct demo *demo = (struct demo *) malloc (sizeof(strcut demo) + LEN);
 
     a=16
     b=8
-```   
+    ```   
     
-   ** 注意：**  
+** 注意：**  
      这里只是4✘sizeof(int)或者4*sizeof(short)个字节，只不过是将他们细分为16份而已  
     0x0010  
     0x000f  
@@ -299,7 +300,7 @@ struct demo *demo = (struct demo *) malloc (sizeof(strcut demo) + LEN);
 0. 指针例子  
 C,pasted just now:
 
-```c
+    ```c
     #include stdio.h
     #include string.h
     int func(long L)
@@ -338,31 +339,35 @@ Output:
 lvalue = 20,*plValue=20lvalue = 20,*plValue=20lvalue = 20,*plValue=20
 
 lvalue = 20,*plValue=20lvalue = 21,*plValue=21lvalue = 22,*plValue=22
-```
+    ```
 0. string 查找
 C++中使用的string 中有一个属性npos即string::npos可以用来判断string中查找的字符串是否存在  
 
-```c
+    ```c
 public static member constant
 <string>
 std::string::npos
 
 static const size_t npos = -1;
-```
+    ```
 Maximum value for size_t
 npos is a static member constant value with the greatest possible value for an element of type size_t.  
 This value, when used as the value for a len (or sublen) parameter in string's member functions, means "until the end of the string".  
 As a return value, it is usually used to indicate no matches.    
 This constant is defined with a value of -1, which because size_t is an unsigned integral type, it is the largest possible representable value for this type.   
-```c
+    ```c
 string str;
 
 pos=str.find_first_of("h");
 
 if(pos!=string::npos)//  match
-```
-
-
+    ```
+0. linux下整型转换字符  
+在windows下可以通过，itoa(value,buffer,type),value是待转换的值，buffer，存放转换后的字符串，最后我一个参数是表示需要转换的进制的形式，另外，她的头文件是stdlib.h,但是很奇怪在Linux下gcc并不支持他，另外在windows下还可以通过CString::format来进行转换，该方法在linux下依然是行不同的，在Linux下可以通过sprintf(buffer,"format",param) 5此方法在window下依然是行的通的，或者通过宏来实现   
+    ```c
+#define Tostring（a） #a
+    ```
+那么展开后就是const char*即"xxx"  
 
 
 
