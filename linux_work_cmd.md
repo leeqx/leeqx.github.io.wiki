@@ -30,50 +30,38 @@
     -nn显示真实端口、ip
     tcp 只过滤tcp包
 ```
-## gdb调试技术  
-0. gdb在某个文件设定断点  
+0. 查看文件的版本位数（32bit 或者 64bit）
 ```
-(gdb) b test.cpp:2234
+    $ file 文件名
 ```
-2234为需要设置断点的行数  
+0. 查看可执行文件使用了那些库文件（静态库和动态库）：
 ```
-（gdb）b test.cpp:snmp_modify_table
+    $ ldd 文件名
 ```
-在test.cpp文件的`snmp_modify_table`函数入口处设置断点  
-
-在类成员函数设置断点：  
+0. 查看系统版本位数：
 ```
-(gdb) b A::print_log
+    $ cat /proc/version
+    或者
+    $ uname -a
 ```
-如果不知道类成员可以通过以下方法查看类成员：  
+0. 查看系统中使用的端口号
 ```
-（gdb）b A::<tab>
+    $ netstat -anp
 ```
-
-gdb查看断点情况：  
+0. rsyslog 启动命令
 ```
-（gdb）info break
+    $ /sbin/rsyslogd -i /var/run/syslogd.pid -c 4
+    其相应的配置文件/etc/rsyslog.conf
+    或者：
+    $  /etc/init.d/rsyslog start      # 启用新的 rsyslog
 ```
-
-取消断点dis + 断点编号  
+0. 激活linux使其生成 core dump 文件：
 ```
-（gdb）dis  1
+        ulimit -c unlimited
+        sysctl -p
 ```
-
-查看类的某个成员：（前面是字母L）  
-```
-（gdb）l A::print_log   
-```
-回车继续翻页  
-
-打印当前变量值  
-```
-（gdb）print 变量名 
-```
-查看函数调用栈，函数调用情况  
-```
-(gdb) bt 
-```
+0. 查看系统默认服务是否打开或者关闭：  
+`chkconfig --list`
 0. 文件传输  
    0. `scp root@10.48.32.52:/vob/275.1/objs/monitor/mon/nms_monitor ./`  
    0. 采用nc进行传输：  
@@ -81,6 +69,4 @@ gdb查看断点情况：
  `nc -l 8888|tar -xvzf - ` 
 
  在发送文件的server上执行：  
- `tar -cvzf - test.txt|nc 10.10.10.2 888`  
-
-
+ `tar -cvzf - test.txt|nc 10.10.10.2 888` 
