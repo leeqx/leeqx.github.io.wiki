@@ -1,6 +1,6 @@
 
 
-# program core down  
+# GDB 调试技巧 
 
 `约定：$开始的行为shell下的命令`  
 
