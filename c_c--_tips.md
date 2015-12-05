@@ -339,7 +339,28 @@ lvalue = 20,*plValue=20lvalue = 20,*plValue=20lvalue = 20,*plValue=20
 
 lvalue = 20,*plValue=20lvalue = 21,*plValue=21lvalue = 22,*plValue=22
 ```
+0. string 查找
+C++中使用的string 中有一个属性npos即string::npos可以用来判断string中查找的字符串是否存在  
 
+```c
+public static member constant
+<string>
+std::string::npos
+
+static const size_t npos = -1;
+```
+Maximum value for size_t
+npos is a static member constant value with the greatest possible value for an element of type size_t.  
+This value, when used as the value for a len (or sublen) parameter in string's member functions, means "until the end of the string".  
+As a return value, it is usually used to indicate no matches.    
+This constant is defined with a value of -1, which because size_t is an unsigned integral type, it is the largest possible representable value for this type.   
+```c
+string str;
+
+pos=str.find_first_of("h");
+
+if(pos!=string::npos)//  match
+```
 
 
 
