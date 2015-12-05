@@ -1,0 +1,348 @@
+# C/C++ 知识点
+0.  变参使用  
+
+   ```c  
+    void func(char* szFormat,...)
+    {
+         va_list args
+         va_start(args, szFormat);
+    
+    
+         vsprintf(buf,szFormat,args);
+    
+         va_end(args);
+         //取参数
+         va_args(args);    
+    }
+   ```
+
+0. ifstream使用
+
+   ```c
+char c;
+ifstream input;
+input.open();
+input.fail();
+while(!input.eof())
+{
+     input.get(c);
+}
+input.close();
+   ```
+
+
+## 析构
+
+```c  
+#include <iostream>
+#include <stdio.h>
+#include <unistd.h>
+
+using namespace std;
+//只有基类的析构函数被声明定义为virtual，才会使得，一个基类的指针指向派生类的对象被释放时才会调用基类和派生类的
+//析构方法，否则只有基类的析构方法被调用。
+class base1{
+public:
+     base1(){
+          cout<<"base1"<<endl;
+     }
+     ~base1(){
+          cout<<"base1 destruct"<<endl;
+     }
+virtual void set(){
+     cout<<__func__<<endl;
+}
+static int len;
+};
+int base1::len = 2;
+class base2:public base1{
+public:
+     base2(){
+          cout<<"base2"<<endl;
+     }
+     ~base2(){
+          cout<<"base2 destruct"<<endl;
+     }
+virtual void set(){
+     cout<<"derive "<<__func__<<endl;
+}
+};
+///////////////////////////////////////////////////
+class base1_v{
+public:
+     base1_v(){
+          cout<<"base1_v"<<endl;
+     }
+     virtual ~base1_v(){
+          cout<<"base1_v destruct"<<endl;
+     }
+};
+
+class base2_v:public base1_v{
+public:
+     base2_v(){
+          cout<<"base2_v"<<endl;
+     }
+     ~base2_v(){
+          cout<<"base2_v destruct"<<endl;
+     }
+};
+///////////////////////////////////////////////////
+struct str1{
+     int t;
+     str1(){
+          cout<<__func__<<endl;
+     }
+     virtual ~str1(){//只有为virtual才会使得delete的时候父类、子类析构函数被调用，
+          cout<<"~"<<__func__<<endl;
+     }
+};
+struct str2:public str1{
+     str2(){
+          cout<<__func__<<endl;
+     }
+     ~str2(){
+          cout<<"~"<<__func__<<endl;
+     }
+     int tt2;
+};
+
+
+
+
+///////////////////////////////////////
+class String{
+public:
+     String(){
+          cout<<__func__<<endl;
+     }
+     // ~String(){
+          //cout<<__func__<<endl;
+       // }
+     explicit String(char *buf){
+          memcpy(m_buf,buf,m_len);
+          cout<<"Constructor "<<__func__<<"(char *buf):set m_buf="<<m_buf<<endl;
+     }
+     explicit String(const String& obj){
+          memcpy(m_buf,obj.m_buf,obj.m_len);
+          cout<<__func__<<"Copy constructor"<<endl;
+     }
+     String& operator = (const String &obj){
+          *this = obj;
+          memcpy(this->m_buf,obj.m_buf,obj.m_len);
+          cout<<__func__<<"Assigned"<<endl;
+          return *this;
+     }
+     void print(){
+          cout<<__func__<<":m_buf="<<m_buf<<endl;
+     }
+private:
+     static int m_len;
+     char *m_buf;
+};
+int String::m_len = 3;
+
+
+///////////////////////////////////////
+int main(int argc,char **argv){
+// base2 b2;
+// base1 b1=b2;
+base1 *bb2 = new base2;
+delete bb2;
+cout<<"**********************"<<endl;
+base1_v *bb2_v = new base2_v;
+delete bb2_v;
+cout<<"**********************"<<endl;
+
+////////////////////////////////////
+struct str1 *st = new str2;
+delete st;
+struct str1 sst;
+cout<<"**********************"<<endl;
+//////////////////////////////////
+
+
+base1 *b = new base2;
+base2 *b2 = dynamic_cast<base2*>(b);// base1 must have more than one virtual method include constructor
+b->set();
+b2->set();
+delete b2;//两个指针释放其中一个即可
+
+cout<<"**********************"<<endl;
+// String s = "33";//compile error
+String ss=String("33");//just call constructor one time.
+String *ps=&ss;//will not call the constructor
+String szStr("123");
+String &pStr=szStr;//will not call the constructor,won't call the assignment constructor.
+pStr.print();
+return 0;
+}
+//** output **
+// base1
+// base2
+// base1 destruct
+// **********************
+// base1_v
+// base2_v
+// base2_v destruct //有虚析构则会调用子类的析构函数
+// base1_v destruct
+// **********************
+// str1
+// str2
+// ~str2
+// ~str1
+// **********************
+// str1
+// ~str1
+```
+## 数组 指针 
+
+0. 0长度数组的含义
+linux总进程的结构体定义如下，也有0长数组：  
+    ```c  
+    
+        struct thread_info {
+        struct task_struct *task;
+        struct exec_domain *exec_domain;
+        unsigned long flags;
+        __u32 status;
+        __u32 cpu;
+        int preempt_count;
+        mm_segment_t addr_limit;
+        struct restart_block restart_block;
+        void __user *sysenter_return;
+        unsigned long previous_esp;
+        __u8 supervisor_stack[0];
+        };
+    ```
+标准C或者C++中由于不支持 0 长度的数组，只有GNU C允许使用这种用法，目的是为了访问不定长结构体时节省空间和便利性。
+例如：
+    ```c
+        struct demo {
+        int a;
+        char b[256];
+        char follow[0];
+        };
+    ```
+假如，现在程序中要分配一个struct demo结构体，并紧邻其后分配长度为LEN个字节空间，则可以使用如下方法得到：
+struct demo *demo = (struct demo *) malloc (sizeof(strcut demo) + LEN);
+这样我们就可以用 demo->follow 来访问结构体demo随后的空间数据。
+当然，我们可以使用指针来达到这样的目的。
+```c  
+    struct demo {
+    int a;
+    char b[256];
+    char *follow;
+    };
+    struct demo *demo = (struct demo *) malloc (sizeof(strcut demo) + LEN);
+```
+同样可以达到零长度数组的效果，但是却多分配了一个char指针。如果分配额外数据空间还好，否则就是白白浪费了空间。
+0.  例子  
+    C,pasted just now: 
+    
+```c
+    #include stdio.h
+    #include string.h
+    int func(char ar[2])
+    { 
+        printf(sizeof=%d\n,sizeof ar); 
+        printf(strlen = %d,strlen(ar));
+    }
+    int main(){
+        char *p = hello;func(p);
+        return 0;
+    }
+    
+
+    Output:
+    
+    sizeof=4
+    strlen = 5
+````
+    
+0. 例子
+    C,pasted 1 second ago:
+```c  
+    #include stdio.h
+    #include string.h
+    int func(char ar[2]){ 
+        int a = (int)((int*)0+4); 
+        int b = (int)((short*)0+4);
+        printf(a=%d\n,a); 
+        printf(b=%d\n,b);
+    }
+    int main(){
+        func(NULL);
+        return 0;
+    }
+    
+    
+    
+    Output:
+
+    a=16
+    b=8
+```   
+    
+   ** 注意：**  
+     这里只是4✘sizeof(int)或者4*sizeof(short)个字节，只不过是将他们细分为16份而已  
+    0x0010  
+    0x000f  
+    0x000e  
+    。。。  
+    0x003  
+    0x002  
+    0x001  
+    0x000----(int *) 0  
+    
+
+0. 指针例子  
+C,pasted just now:
+
+```c
+    #include stdio.h
+    #include string.h
+    int func(long L)
+    {
+        L=L+1;
+    }
+    int func2(long *pL)
+    {
+        pL +=1;
+    }
+    int func3(long *pL){
+        *pL +=1;
+    }
+    int main(){
+        long lValue =20;
+        long *plValue = lValue;
+        func(lValue);
+        printf(lvalue = %d,*plValue=%d\n,lValue,*plValue);
+        func(*plValue);
+        printf(lvalue = %d,*plValue=%d\n,lValue,*plValue);
+        func2(lValue);
+        printf(lvalue = %d,*plValue=%d\n,lValue,*plValue);
+        func2(plValue);
+        printf(lvalue = %d,*plValue=%d\n,lValue,*plValue);
+        func3(lValue);
+        printf(lvalue = %d,*plValue=%d\n,lValue,*plValue);
+        
+        func3(plValue);
+        printf(lvalue = %d,*plValue=%d\n,lValue,*plValue);
+        return 0;
+    }
+
+
+Output:
+
+lvalue = 20,*plValue=20lvalue = 20,*plValue=20lvalue = 20,*plValue=20
+
+lvalue = 20,*plValue=20lvalue = 21,*plValue=21lvalue = 22,*plValue=22
+```
+
+
+
+
+
+
+
