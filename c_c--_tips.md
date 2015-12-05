@@ -1,4 +1,17 @@
-# C/C++ 知识点
+# C/C++ 知识点  
+0. 如何初始化map  
+
+    ```c  
+typedef map<int,const char*>::value_type VALUETYPE;
+const static VALUETYPE desArray[] =
+{
+    VALUETYPE(100,"test1"),
+    VALUETYPE(101,"test2")
+};
+//用desArray 初始化map
+const static map<int,const char*> g_codeDespMap(desArray,desArray+sizeof(desArray));
+
+```
 0. 指针操作
     ```c
 #include <stdio.h>
