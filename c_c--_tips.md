@@ -1,4 +1,42 @@
 # C/C++ 知识点
+0. 指针操作
+    ```c
+#include <stdio.h>
+#include <unistd.h>
+int main(void)
+{
+    int a=0x12345678;
+    char* pa = (char*)&a;
+
+    printf("&a=%p\n",&a);
+    for(int i=0;i<sizeof(int);i++)
+        printf("%p=%p\n",pa+i,(char)*(pa+i));
+
+    short *spa = (short*)&a;
+    printf("\n");
+    for(int i =0;i<sizeof(int);i++)
+    {
+        printf("%p=%p\n",spa+i,(int)*(spa+i));
+    }
+}
+```
+>  
+output：  
+&a=0x7ffff01c4684  
+0x7ffff01c4684=0x78  
+0x7ffff01c4685=0x56  
+0x7ffff01c4686=0x34  
+0x7ffff01c4687=0x12  
+   
+0x7ffff01c4684=0x5678  
+0x7ffff01c4686=0x1234  
+0x7ffff01c4688=(nil)  
+0x7ffff01c468a=(nil)  
+>  
+0. STL
+stl容器只支持“实值语义”，不支持引用语义，下面的写法无法通过编译: 
+
+vector<shape&> v;
 0. 数组 a 与&a的区别
 
     ```c
