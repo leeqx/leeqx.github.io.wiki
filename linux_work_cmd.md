@@ -1,17 +1,103 @@
 # linux 开发常用的命令  
 
+0. **排查网络问题**  
+   当出现连接不到服务时，首先登陆上服务器，然后`telnet ip 端口` 或者`telnet localhost 端口`,
+   而`telnet 域名 端口`如果此时能够连接，那么可以怀疑DNS出现问题，或者网络出现问题.
+   
+   如果以上都无法连接，而且ping ip/域名偶尔有问题（ping sendmsg operation not permitted)，  
+     0.  有可能是系统防火墙限制可以检查（`iptable -L` 或 `/etc/sysctl/iptables`).
+     0.  有可能是配置的打开文件数少了：`ulimit -n`查看，或者查看系统级打开最大文件数的限制：`/proc/sys/fs/file-max`
+     0.  有可能是系统内核限制
+
+     ```c
+可以通过/etc/sysctl.conf控制和配置Linux内核及网络设置。
+
+# 避免放大攻击
+net.ipv4.icmp_echo_ignore_broadcasts = 1
+
+# 开启恶意icmp错误消息保护
+net.ipv4.icmp_ignore_bogus_error_responses = 1
+
+# 开启SYN洪水攻击保护
+net.ipv4.tcp_syncookies = 1
+
+# 开启并记录欺骗，源路由和重定向包
+net.ipv4.conf.all.log_martians = 1
+net.ipv4.conf.default.log_martians = 1
+
+# 处理无源路由的包
+net.ipv4.conf.all.accept_source_route = 0
+net.ipv4.conf.default.accept_source_route = 0
+
+# 开启反向路径过滤
+net.ipv4.conf.all.rp_filter = 1
+net.ipv4.conf.default.rp_filter = 1
+
+# 确保无人能修改路由表
+net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.default.accept_redirects = 0
+net.ipv4.conf.all.secure_redirects = 0
+net.ipv4.conf.default.secure_redirects = 0
+
+# 不充当路由器
+net.ipv4.ip_forward = 0
+net.ipv4.conf.all.send_redirects = 0
+net.ipv4.conf.default.send_redirects = 0
+
+# 开启execshild
+kernel.exec-shield = 1
+kernel.randomize_va_space = 1
+
+# IPv6设置
+net.ipv6.conf.default.router_solicitations = 0
+net.ipv6.conf.default.accept_ra_rtr_pref = 0
+net.ipv6.conf.default.accept_ra_pinfo = 0
+net.ipv6.conf.default.accept_ra_defrtr = 0
+net.ipv6.conf.default.autoconf = 0
+net.ipv6.conf.default.dad_transmits = 0
+net.ipv6.conf.default.max_addresses = 1
+
+# 优化LB使用的端口
+
+# 增加系统文件描述符限制
+fs.file-max = 65535
+
+# 允许更多的PIDs (减少滚动翻转问题); may break some programs 32768
+kernel.pid_max = 65536
+
+# 增加系统IP端口限制
+net.ipv4.ip_local_port_range = 2000 65000
+
+# 增加TCP最大缓冲区大小
+net.ipv4.tcp_rmem = 4096 87380 8388608
+net.ipv4.tcp_wmem = 4096 87380 8388608
+
+# 增加Linux自动调整TCP缓冲区限制
+# 最小，默认和最大可使用的字节数
+# 最大值不低于4MB，如果你使用非常高的BDP路径可以设置得更高
+
+# Tcp窗口等
+net.core.rmem_max = 8388608
+net.core.wmem_max = 8388608
+net.core.netdev_max_backlog = 5000
+net.ipv4.tcp_window_scaling = 1
+```
+0. mysql 连接
+   当mysql连接采用localhost连接是，那么将会采用mysql.sock 即用UNIX域协议进行连接，这种情况下通过命令行指定的
+   的端口号将不起作用，同时`netstat -lnt`命令也看不到对应的连接；但是连接上mysql 通过``show processlist命令可以
+   看到对应的localhost的连接。
 0. file  链接库文件名  
   查看链接库的版本  
 
     ```
-    [root@DELL-720-200 ms_ma]# file /lib64/libncurses.so.5.7
+    [root@DELL-200 ms_ma]# file /lib64/libncurses.so.5.7
     /lib64/libncurses.so.5.7: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, stripped
     ```
 0. ldd 可执行文件  
   查看该进程中使用到得所有链接库的文件已经状态  
 
     ```
-         [root@DELL-720-200 ms_ma]# ldd ms_ma
+         [root@DELL-200 ms_ma]# ldd ms_ma
          linux-gate.so.1 =>  (0x00976000)
          libpthread.so.0 => /lib/libpthread.so.0 (0x007de000)
          libnsl.so.1 => /lib/libnsl.so.1 (0x007b6000)
@@ -63,7 +149,7 @@
         sysctl -p
 `
 0. 查看系统默认服务是否打开或者关闭：  
-`chkconfig --list`
+  `chkconfig --list`
 0. 文件传输  
    0. `scp root@10.48.32.52:/vob/275.1/objs/monitor/mon/nms_monitor ./`  
    0. 采用nc进行传输：  
