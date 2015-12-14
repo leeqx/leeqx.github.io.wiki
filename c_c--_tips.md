@@ -1,4 +1,5 @@
 # C/C++ 知识点  
+
 0. 如何初始化map  
 
     ```c  
@@ -10,10 +11,11 @@ const static VALUETYPE desArray[] =
 };
 //用desArray 初始化map
 const static map<int,const char*> g_codeDespMap(desArray,desArray+sizeof(desArray));
-
 ```
-0. 指针操作
-    ```c
+
+0. 指针操作  
+
+  ```c
 #include <stdio.h>
 #include <unistd.h>
 int main(void)
@@ -40,19 +42,20 @@ output：
 0x7ffff01c4685=0x56  
 0x7ffff01c4686=0x34  
 0x7ffff01c4687=0x12  
-   
+>    
 0x7ffff01c4684=0x5678  
 0x7ffff01c4686=0x1234  
 0x7ffff01c4688=(nil)  
 0x7ffff01c468a=(nil)  
 >  
-0. STL
-stl容器只支持“实值语义”，不支持引用语义，下面的写法无法通过编译: 
 
-vector<shape&> v;
+0. STL
+  stl容器只支持“实值语义”，不支持引用语义，下面的写法无法通过编译: 
+
+  `vector<shape&> v;`
 0. 数组 a 与&a的区别
 
-    ```c
+  ```c
   #include <stdio.h>
   void main(void)
   {
@@ -76,7 +79,7 @@ vector<shape&> v;
 （因为它所以移动的是c*n个元素单位，n为数组的元素个数这里c为1）  
 >    
 同理要将二维数组赋给一指针，应这样赋值：  
-    ```c
+  ```c
 int a[3][4];
 int (*p)[4]; //该语句是定义一个数组指针，指向含4个元素的一维数组。
  p=a;        //将该二维数组的首地址赋给p，也就是a[0]或&a[0][0]
@@ -128,8 +131,7 @@ input.close();
 
 
 ## 析构
-
-```c  
+  ```c  
 #include <iostream>
 #include <stdio.h>
 #include <unistd.h>
@@ -380,8 +382,9 @@ struct demo *demo = (struct demo *) malloc (sizeof(strcut demo) + LEN);
     a=16
     b=8
     ```   
-    
-** 注意：**  
+
+    ```c  
+  ** 注意：**  
      这里只是4✘sizeof(int)或者4*sizeof(short)个字节，只不过是将他们细分为16份而已  
     0x0010  
     0x000f  
@@ -391,7 +394,7 @@ struct demo *demo = (struct demo *) malloc (sizeof(strcut demo) + LEN);
     0x002  
     0x001  
     0x000----(int *) 0  
-    
+   ``` 
 
 0. 指针例子  
 C,pasted just now:
