@@ -1,5 +1,47 @@
 # linux 开发常用的命令  
+0. **nginx upstream**  
+     nginx upstream 到后端服务时，如果uri正确，但是却返回404。但是`curl “http://test.reg/test/reg"`  
+     又是正常的，那么请确认一下，upstream的server端是否配置了多个配置使用同一个端口，同一个端口的请求，  
+     nginx会根据server_name（http header) 将请求分发到对应的服务，否则服务区分请求是发给谁的。 
+  0. test1.conf 
 
+    ```nginx
+    server {
+      listen 80;
+      server_name test.reg;
+      ...
+      location =/ {
+      ...
+      }
+    }
+```
+  0. test2.conf 
+
+    ```nginx
+    server {
+      listen 80;
+      server_name test2.reg;
+      ...
+      location =/ {
+      ...
+      }
+    }
+```
+
+  如果是，那么需要在配置文件中配置一下host：
+  ```nginx
+   upstream test_svr
+  {
+    server test.reg fail_timeout=3;
+  }
+ location = /test {
+          proxy_connect_timeout 3s;
+          proxy_read_timeout 3s;
+          proxy_send_timeout 3s;
+          proxy_pass http://test_svr/$args;
+          proxy_set_header Host "test.reg";
+}
+```
 0. **排查网络问题**  
    当出现连接不到服务时，首先登陆上服务器，然后`telnet ip 端口` 或者`telnet localhost 端口`,
    而`telnet 域名 端口`如果此时能够连接，那么可以怀疑DNS出现问题，或者网络出现问题.
