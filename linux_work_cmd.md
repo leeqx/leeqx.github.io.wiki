@@ -1,4 +1,10 @@
 # linux 开发常用的命令  
+0. **mysql thread stack overrun**
+  ```mysql
+Last_Error: Error 'Thread stack overrun:  164768 bytes used of a 196608 byte stack, and 32000 bytes needed
+```
+原因是thread statck 太小了，木人的是192kb，可以通过调整mysql.cnf配置  
+
 0. **nginx upstream**  
      nginx upstream 到后端服务时，如果uri正确，但是却返回404。但是`curl “http://test.reg/test/reg"`  
      又是正常的，那么请确认一下，upstream的server端是否配置了多个配置使用同一个端口，同一个端口的请求，  
