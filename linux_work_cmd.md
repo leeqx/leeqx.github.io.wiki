@@ -4,8 +4,8 @@
   ```shell
    awk 'NR==FNR{a[$1]=$2;next} {if(a[$2]){print $2"\t"a[$2];}}' a b 
 ```
-  解释一下这个命令：当NR==FNR时，即读取第一个文件的时候，先用循环把1.txt中的信息存到数组a中；当NR不等于FNR时，即读取第二个文件的时候，此时$2对应与2.txt中user列，若数组a中有对应与当前行user的记录，则打印user(即$2)和passwd(即a[$2])。
->其实在处理单个文件时，NR与FNR都一样，表示当前读取的行号，如执行awk '{print NR}' 1.txt 和执行 awk '{print FNR}' 1.txt，结果都一样，均为
+  解释一下这个命令：当NR==FNR时，即读取第一个文件的时候，先用循环把1.txt中的信息存到数组a中；当NR不等于FNR时，即读取第二个文件的时候，此时$2对应与b中user列，若数组a中有对应与当前行user的记录，则打印user(即$2)和passwd(即a[$2])。
+>其实在处理单个文件时，NR与FNR都一样，表示当前读取的行号，如执行awk '{print NR}' a 和执行 awk '{print FNR}' a，结果都一样，均为
   ```c
 1
 2
