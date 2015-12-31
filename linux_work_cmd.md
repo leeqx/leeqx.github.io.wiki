@@ -1,4 +1,28 @@
-# linux 开发常用的命令  
+# linux 开发常用的命令 
+0. awk 两个文件关联处理：  
+  比如输出a 文件第一列，与b文件种第二列相等的数据：  
+  ```shell
+   awk 'NR==FNR{a[$1]=$2;next} {if(a[$2]){print $2"\t"a[$2];}}' a b 
+```
+  解释一下这个命令：当NR==FNR时，即读取第一个文件的时候，先用循环把1.txt中的信息存到数组a中；当NR不等于FNR时，即读取第二个文件的时候，此时$2对应与2.txt中user列，若数组a中有对应与当前行user的记录，则打印user(即$2)和passwd(即a[$2])。
+>其实在处理单个文件时，NR与FNR都一样，表示当前读取的行号，如执行awk '{print NR}' 1.txt 和执行 awk '{print FNR}' 1.txt，结果都一样，均为
+  ```c
+1
+2
+3
+```
+  但是当处理两个文件时，awk先读取第一个文件，此时NR与FNR相等，但是当读取第二个文件时，FNR从新开始计数，而NR继续增长，此时就不相等了
+执行awk '{print NR"\t"FNR}' 1.txt 2,txt 结果如下:
+  ```c
+1 1
+2 2
+3 3
+4 1
+5 2
+6 3
+```
+
+0. mysql 查看未提交的事务 
 0. **mysql thread stack overrun**
   ```mysql
 Last_Error: Error 'Thread stack overrun:  164768 bytes used of a 196608 byte stack, and 32000 bytes needed
