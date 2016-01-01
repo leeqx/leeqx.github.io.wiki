@@ -1,5 +1,10 @@
 # C/C++ 知识点  
-
+0. c++中虚函数表存储在哪里？
+   对于不同的编译器是不一样的，在g++中存放在.rodata 段，可以通过下面命令查看一个有虚函数的目标文件,每个有
+   
+   ```c
+      objdump -x -d -s a.out|c++filt |grep vtable
+```
 0. 如何初始化map  
 
     ```c  
@@ -467,7 +472,6 @@ if(pos!=string::npos)//  match
 #define Tostring（a） #a
     ```
 那么展开后就是const char*即"xxx"  
-
 
 
 
