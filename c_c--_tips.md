@@ -1,13 +1,61 @@
 # C/C++ 知识点  
-0. c++中虚函数表存储在哪里？
+
+0. c++中虚函数表存储在哪里？  
    对于不同的编译器是不一样的，在g++中存放在.rodata 段，可以通过下面命令查看一个有虚函数的目标文件,每个有
    
    ```c
-      objdump -x -d -s a.out|c++filt |grep vtable
-```
-0. 如何初始化map  
+class T1
+{
+    public:
+        T1()
+        {
+            cout<<"this is T1 constructor"<<endl;
+        }
+        virtual void print()
+        {
+            cout << "this is the T1::print "<<endl;
+        }
+};
 
-    ```c  
+class T2: public T1
+{
+    public:
+        T2()
+        {
+            cout<<"this is T2 constructor" << endl;
+        }
+        virtual void print()
+        {
+            cout << "this is T2::print" <<endl;
+        }
+};
+class T3:public T1
+{
+};
+int main()
+{
+    cout << "begin main"<<endl;
+    class T1 tt;
+    tt.print();
+    class T2 t2;
+    t2.print();
+    class T3 t3;
+    t3.print();
+    return 0;
+}
+```
+  ```shell
+ objdump -x -d -s a.out|c++filt |grep vtable
+ 
+0000000000400c20  w    O .rodata        0000000000000018              vtable for T1
+0000000000400be0  w    O .rodata        0000000000000018              vtable for T3
+0000000000400c00  w    O .rodata        0000000000000018              vtable for T2
+0000000000602080  w    O .bss   0000000000000058              vtable for __cxxabiv1::__class_type_info@@CXXABI_1.3
+0000000000602200  w    O .bss   0000000000000058              vtable for __cxxabiv1::__si_class_type_info@@CXXABI_1.3  
+```  
+
+0. 如何初始化map  
+  ```c  
 typedef map<int,const char*>::value_type VALUETYPE;
 const static VALUETYPE desArray[] =
 {
@@ -17,7 +65,6 @@ const static VALUETYPE desArray[] =
 //用desArray 初始化map
 const static map<int,const char*> g_codeDespMap(desArray,desArray+sizeof(desArray));
 ```
-
 0. 指针操作  
 
   ```c
