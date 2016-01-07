@@ -1,4 +1,17 @@
 # linux 开发常用的命令 
+0. shell中字符串命令
+   比如：
+
+   ```shell
+   cmd="ls -lh"
+   $cmd  #错误  
+   ```
+   那么要执行这个cmd那么应该采用下面的方法：
+  
+   ```shell
+   cmd="ls -lh"
+   eval $cmd
+   ```
 0. awk 两个文件关联处理：  
   比如输出a 文件第一列，与b文件种第二列相等的数据：  
   ```shell
