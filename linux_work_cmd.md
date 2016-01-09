@@ -1,4 +1,19 @@
 # linux 开发常用的命令 
+0. 高并发 /proc/sys/net/core/somaxconn
+  修改somaxconn，该内核参数默认值一般是128，对于负载很大的服务程序来说大大的不够。一般会将它修改为2048或者更大。  
+  ```shell  
+echo 2048 >   /proc/sys/net/core/somaxconn    但是这样系统重启后保存不了
+```
+  在/etc/sysctl.conf中添加如下
+
+  ```shell
+net.core.somaxconn = 2048
+```
+  然后在终端中执行
+
+  ```shell
+sysctl -p
+```
 0. shell中字符串命令
    比如：
 
