@@ -1,5 +1,32 @@
 # C/C++ 知识点  
+0. 如何把字符串转换成int或者long
 
+  ```c
+  long atoi(char* str)
+  {
+    char c;
+    long result=0;
+    int mult =   1;
+    if(str && *str == '-'){
+         mult = -1;
+         str++;
+    }
+    int desc;
+    while((c=*str++) != '\0' )
+    {
+        int desc = c - '0';
+    	if(desc >=0 && desc < 10)
+        {
+        	result *=10;
+            result +=desc;
+        }
+       else
+       {
+       	 break;
+    }
+  return result * mult;
+  }
+  ```
 0. c++中虚函数表存储在哪里？  
    对于不同的编译器是不一样的，在g++中存放在.rodata 段，可以通过下面命令查看一个有虚函数的目标文件,每个有
    
