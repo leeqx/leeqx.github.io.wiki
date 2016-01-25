@@ -1,4 +1,26 @@
-# linux 开发常用的命令 
+# linux 开发常用的命令
+0. 高并发ｔｃｐ配置  
+    /etc/sysctl.conf : 
+
+   ```shell
+net.ipv4.ip_forward = 0
+net.ipv4.conf.default.rp_filter = 1
+net.ipv4.conf.default.accept_source_route = 0
+net.ipv4.tcp_syncookies = 1
+net.ipv4.tcp_max_orphans = 102400
+net.ipv4.tcp_fin_timeout = 10
+net.ipv4.tcp_timestamps = 0
+net.ipv4.tcp_tw_recycle = 1
+net.ipv4.tcp_tw_reuse = 1
+net.ipv4.tcp_max_tw_buckets = 30000
+net.ipv4.tcp_syncookies = 1
+net.ipv4.tcp_max_syn_backlog = 8192 
+net.ipv4.tcp_keepalive_time = 60
+net.ipv4.tcp_keepalive_intvl = 15 
+net.ipv4.tcp_keepalive_probes = 3
+net.ipv4.ip_local_port_range = 1024    65000
+net.ipv4.netfilter.ip_conntrack_tcp_timeout_established = 1800
+```
 0. 高并发 /proc/sys/net/core/somaxconn
   修改somaxconn，该内核参数默认值一般是128，对于负载很大的服务程序来说大大的不够。一般会将它修改为2048或者更大。  
   ```shell  
