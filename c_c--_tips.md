@@ -547,5 +547,17 @@ if(pos!=string::npos)//  match
     ```
 那么展开后就是const char*即"xxx"  
 
+0. c/c++ 数组做形参：
+ ```c
+ int test(float a[10]);
+```
+注意：形参中给出数组长度是没有意义的，编译器并不为它分配内存，将上面 aver 函数的形参改为 float a[1]、float a[10] 依然是正确的。所以一般用指针变量来代替，可以改为float *a。
+  ```c
+int test(float a[10],float aa[1000],float* aaa)
+{
+printf("%d %d %d",sizeof(a),sizeof(aa),sizeof(aaa));
+}
+在64bit系统上输出：8 8 8
+```
 
 
