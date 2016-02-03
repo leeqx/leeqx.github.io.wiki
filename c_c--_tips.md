@@ -82,6 +82,7 @@ int main()
 ```  
 关于c++虚函数表可以参考 [C++虚函数表解析](http://blog.csdn.net/haoel/article/details/1948051)  
 0. 如何初始化map  
+
   ```c  
 typedef map<int,const char*>::value_type VALUETYPE;
 const static VALUETYPE desArray[] =
