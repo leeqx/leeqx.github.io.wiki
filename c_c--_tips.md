@@ -1,4 +1,52 @@
 # C/C++ 知识点  
+0. 类成员方法的函数指针调用问题  
+
+   ```c++
+#include <stdio.h>
+    1 class A;
+    2
+    3 class A
+    4 {
+    5     public:
+    6        int AAA(int(A::*pFunc)(int))
+    7        {// 类方法内部调用类成员指针,运算符->*  是Member pointer selector
+    8           return (this->*pFunc)(1);
+    9        }
+   10       int print(int a)
+   11        {
+   12           printf("%d\n",a);
+   13           return 0;
+   14        }
+   15 };
+   16
+   18 int test(A* pA,int(A::*pFunc)(int), int a)
+   19 {
+   20     return (pA->*pFunc)(a);
+   21 }
+   22 int test1(A pA,int(A::*pFunc)(int), int a)
+   23 {
+   24     // 类方法内部调用类成员指针,运算符.*  是Member pointer selector
+   25     return (pA.*pFunc)(a);
+   26 }
+   27
+   28
+   29 int main()
+   30 {
+   31     A a;
+   32     a.AAA(&A::print);
+   33
+   34     test(&a,&A::print,2);
+   35     test1(a,&A::print,3);
+   36     return 0;
+   37 }
+```
+
+0. linux epoll  、网络编程注意事项
+   0. `epoll_event` 中的data是一个`union`结构，所以使用时需要注意
+   0.  对socket调用`recv` 采用`buff[2]`将会使得`recv`返回-1，且`errno=EAGAIN` 或者`EWOULDBLOCK` [non-block 模式]
+   0.  对socket调用`recv`返回0表示客户端关闭了链接;如果返回值-1除了`EAGAIN \EWOULDBLOCK`其他的都认为链接有问题需要关闭
+   0.  对socket调用`send`如果返回值-1除了`EAGAIN \EWOULDBLOCK`其他的都认为链接有问题需要关闭
+
 0. 如何把字符串转换成int或者long
 
   ```c
