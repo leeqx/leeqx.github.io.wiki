@@ -606,4 +606,50 @@ printf("%d %d %d",sizeof(a),sizeof(aa),sizeof(aaa));
 在64bit系统上输出：8 8 8
 ```
 0. c全局变量、局部变量都是先定义的在低地址，后定义的在高地址（注意是定义不是声明）
-
+0. 编译器什么时候为类提供默认构造函数
+  0. 本类、本类定义的成员对象或者父类中有虚函数存在的情况
+  0. 父类或者本类中定义的成员对象带有构造函数
+0. 编译器如何传递this指针
+   this指针保存所属对象的首地址，在使用默认的调用约定时（thiscall)在调用成员函数的过程中编译其做了一个小动作
+   利用寄存器（ECX或者RAX）保存对象的首地址，并以寄存器传参的方式传递到成员函数中
+   
+ ```c++
+ class TT
+{
+    public:
+      void print()
+        {
+        }
+    public:
+        int tn1;
+        int tn2;
+};
+int main()
+{
+    TT a;
+    a.tn1=0x01;
+    a.tn2=0x02;
+    a.print();
+    return 0;
+}
+//以下是反汇编代码
+int main()
+{
+  4004ed:       55                      push   %rbp
+  4004ee:       48 89 e5                mov    %rsp,%rbp
+  4004f1:       48 83 ec 10             sub    $0x10,%rsp
+    TT a;
+    a.tn1=0x01;
+  4004f5:       c7 45 f0 01 00 00 00    movl   $0x1,-0x10(%rbp)
+    a.tn2=0x02;
+  4004fc:       c7 45 f4 02 00 00 00    movl   $0x2,-0xc(%rbp)
+    a.print();
+  400503:       48 8d 45 f0             lea    -0x10(%rbp),%rax    //取出a对象的地址放入到rax寄存器中
+  400507:       48 89 c7                mov    %rax,%rdi
+  40050a:       e8 07 00 00 00          callq  400516 <_ZN2TT5printEv>
+    return 0;
+  40050f:       b8 00 00 00 00          mov    $0x0,%eax
+}
+  400514:       c9                      leaveq
+  400515:       c3                      retq
+```
