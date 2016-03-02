@@ -9,7 +9,11 @@ sample: mydumper -u root -S /tmp/mysql.sock.3306 -o /usr/local/backup/3306  --le
 -p  passwd
 -S  sockefile
 --less-locking    Minimize locking time on InnoDB tables.
-````
+````  
+load数据：  
+  ```shell
+/myloader -u root -p 'xxxxx' -B test -d /home/mysql/
+```
 
 0. 高并发ｔｃｐ配置  
     /etc/sysctl.conf : 
