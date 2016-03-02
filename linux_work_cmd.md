@@ -1,4 +1,16 @@
-# linux 开发常用的命令
+# linux 开发常用的命令  
+0. mysql 快速dump数据  
+  ```shell
+sample: mydumper -u root -S /tmp/mysql.sock.3306 -o /usr/local/backup/3306  --less-locking 
+
+-B  database
+-T  tables
+-h  host
+-p  passwd
+-S  sockefile
+--less-locking    Minimize locking time on InnoDB tables.
+````
+
 0. 高并发ｔｃｐ配置  
     /etc/sysctl.conf : 
 
