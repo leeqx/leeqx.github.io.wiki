@@ -1,4 +1,26 @@
-# linux 开发常用的命令  
+# linux 开发常用的命令
+
+0. mysqldump innodb   
+  ```mysql
+mysqldump备份不锁表:加上--lock-tables=false参数,如果是innodb,则加上--single-transcation比较好。  
+```
+0. mysql 表结构同步
+  1. 导出结构不导出数据  
+mysqldump　--opt　-d　数据库名　-u　root　-p　>　xxx.sql　　  
+  2. 导出数据不导出结构   
+mysqldump　-t　数据库名　-uroot　-p　>　xxx.sql　
+
+  3. 导出数据和表结构  
+mysqldump　数据库名　-uroot　-p　>　xxx.sql　
+
+  4. 导出特定表的结构  
+mysqldump　-uroot　-p　-B　数据库名　--table　表名　>　xxx.sql　
+  5. schemasync 同步表结构：  
+     ```mysql
+schemasync [options] <source> <target>
+
+# source/target 格式: mysql://user:pass@host:port/database
+```
 0. mysql 快速dump数据  
   ```shell
 sample: mydumper -u root -S /tmp/mysql.sock.3306 -o /usr/local/backup/3306  --less-locking 
