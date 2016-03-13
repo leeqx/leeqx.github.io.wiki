@@ -1,4 +1,66 @@
 # C/C++ 知识点  
+0. 递归全排列
+算法很简单：将每个数组元素都依次与最后一个元素交换，然后递归的生成其余排列。
+  ```c
+void printfResult(const int a[],size_t n)
+{
+    printf("{");
+    for(int i=0;i<n;i++)
+        printf ("%d ",a[i]);
+
+    printf("}\n");
+}
+void swap(int* x,int *y)
+{
+    if(x != y)
+    {
+    *x ^=*y;
+    *y ^=*x;
+    *x ^=*y;
+    }
+}
+void permgen(int a[],size_t n)
+{
+    static size_t total_size = n;
+    if(n <= 1)
+    {
+        printfResult(a,total_size);
+    }
+    else
+    {
+        // 依次与最后一位交换然后获取其排列
+        int last = n-1;
+        for(int i = 0;i<= last;i++)
+        {
+            {
+                swap(&a[last],&a[i]);
+                permgen(a,last);
+                //恢复
+                swap(&a[last],&a[i]);
+            }
+        }
+    }
+}
+int main()
+{
+     int a [] = {1,2,3,4};
+     permgen(a,sizeof(a)/sizeof(int));
+    return 0;
+}
+```
+0. 交换两个数
+
+  ```c
+  void swap(int *a ,int *b)
+{
+   if(a != b)  //注意这里必须要判断，否则当传入的是同一个变量的地址时将会置为0: swap(&a,&a);
+ {
+  *a ^= *b;
+  *b ^= *a;
+  *a ^= *b;
+ }
+}
+```
 0. 类成员方法的函数指针调用问题  
 
    ```c++
