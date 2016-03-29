@@ -38,13 +38,14 @@
          0. 需要为来自对等实体的数据传回一个ACK
          0. 需要发布一次窗口更新
 0. **理解TCP的有序释放操作**  
-  * 连接建立阶段  
-  * 数据传输阶段  
-  * 连接拆除阶段  
+  0. 连接建立阶段   
+  0. 数据传输阶段  
+  0. 连接拆除阶段  
+  
  > 链接的一端完成了数据的发送，并将此事通知对等实体，但同时仍然在接收数据。因为
- > TCP连接是全双工的，而且一个方向的数据流与另一个方向的数据流是相互独立的，所以可能会出现这种情况。
+ > TCP连接是全双工的，而且一个方向的数据流与另一个方向的数据流是相互独立的，所以可能会出现这种情况。  
 
-   0. **shutdown调用有乾坤** 
+0. **shutdown调用有乾坤** 
  
       ```c
       int shutdown(int s,int how)
@@ -57,7 +58,6 @@
        SHUT_RDWR(2)|两端都关闭|
      `shutdown(s,2)` 等效于`close(s)`
   > 有序释放的目的是确保两端都能在连接拆除之前收到所有来自其对等实体的数据。  
-
 
 0. **文件描述符就绪的条件**  
 
@@ -72,28 +72,30 @@
      0. socket使用非阻塞connect 连接成功或者失败（超时)之后
      0. socket上有未处理的错误，此时我们可以使用getsockopt来读取和清除该错误
 
-注意：网络程序中select能处理的异常情况只有一种：socket接收带外数据。（MSG_OOB)
-
+    注意：网络程序中select能处理的异常情况只有一种：socket接收带外数据。（MSG_OOB)
 
 0. accept 发生在哪个阶段
-   首先tcp有两个队列：syn和accept队列，完成三次握手之后将会从syn队列移到accept队列，如果发现accpet队列已经满，则根据配置决定是否要应答RST报文。
+   首先tcp有两个队列：syn和accept队列，完成三次握手之后将会从syn队列移到accept队列，如果发现accpet队列已经满，则根据配置决定是否要应答RST报文。  
+
+  >Because of the 3-way handshake used by TCP, an incoming connection goes through an intermediate state SYN RECEIVED before it reaches the ESTABLISHED state and can be returned by the accept syscall to the application (see the part of the TCP state diagram reproduced above). This means that a TCP/IP stack has two options to implement the backlog queue for a socket in LISTEN state:  
+  >1. The implementation uses a single queue, the size of which is determined by the backlog argument of the listen syscall. When a SYN packet is received, it sends back a SYN/ACK packet and adds the connection to the queue. When the corresponding ACK is received, the connection changes its state to ESTABLISHED and becomes eligible for handover to the application. This means that the queue can contain connections in two different state: SYN RECEIVED and ESTABLISHED. Only connections in the latter state can be returned to the application by the accept syscall.
+  >2. The implementation uses two queues, a SYN queue (or incomplete connection queue) and an accept queue (or complete connection queue). Connections in state SYN RECEIVED are added to the SYN queue and later moved to the accept queue when their state changes to ESTABLISHED, i.e. when the ACK packet in the 3-way handshake is received. As the name implies, the accept call is then implemented simply to consume connections from the accept queue. In this case, the backlog argument of the listen syscall determines the size of the accept queue.
 
 
-0. Epoll LT 、ET模式注意  
+0. Epoll LT 、ET模式注意   
   * LT工作模式的文件描述符，当epoll_wait 检测到其上有事件发生并且将此时间同时应用程序后，应用程序可以不立即处理该时间，这样当应用程序下次调用epoll_wait时，还会再次向应用程序通告此事件，直到改时间被处理。
   * ET工作木事的文件描述符，当epoll_wait检测到其上有时间发生并且此事件通知应用程序之后，`应用程序必须立即处理该事件`，因为后续的epoll_wait调用将`不再向应用程序通知`这一事件
  
 
-0. Epoll EPOLLONESHOT事件
+0. Epoll EPOLLONESHOT事件  
    即使我们采用了ET模式，一个soket上的某个事件还是`可能被触发多次`，这在冰法程序中就会引发一个问题，比如一个线程或者进程在读取完某个socket上的数据后开始处理这些数据，`在数据的处理过程中该socket上又有新数据可读，此时另外一个线程被唤醒来读取这些新的数据`。于是就出现了两个线程同时操作一个socket的局面。我们希望的是一个socke连接在任一时刻都只能被一个线程处理。对于注册了EPOLLONESHOT事件的文件描述符，`操作系统最多触发其上的一个可读、可写或者异常事件，且只触发一次，除非我们使用epoll_ctl函数重置该文件描述符上注册的EPOLLONESHOT事件`。反过来，注册了EPOLLONESHOT事件的socket一旦被某个线程处理完毕，该线程就应该立即重置这个socket上的EPOLLONESHOT事件，以确保这个socket下次可读时，其EPOLLIN事件能被触发，进而让其他工作线程有机会继续处理这个socket。
 
 0. I/O复用区别
 
-系统调用|select | poll| epoll|
+  系统调用|select | poll| epoll|
 -------|-------|-----|------|
 事件集合|用户通过3个参数分别传入感兴趣的可读可写及异常等事件，内核通过对这些参数的在线修改反馈其中的就绪事件这使得用户这次调用select都要重置这三个参数|统一处理所有事件类型因此秩序一个事件集参数。用户通过poll.events传入感兴趣的事件，内核通过修改pollfd.revents反馈其中就绪的事件|内核通过一个事件表直接管理用户感兴趣的所有事件因此每次调用epoll_wait时无须反复传入用户感兴趣的事件，epoll_wait系统调用的参数events仅用来反馈就绪的事件。|
 应用程序索引就绪文件描述符的事件复杂度|O(n)|O(n)|O(1)|
 最大支持文件描述符数|一般由最大值限制|65535|65535|
 工作模式|LT|LT|LT\ET|
 内核实现和工作效率|采用轮询方式来检测就绪事件，算法事件复杂度为O(n)|采用轮询方式来检测就绪事件，算法事件复杂度为O(n)|采用回调方式来检测就绪事件，算法事件复杂度为O(1)|
-
