@@ -90,8 +90,8 @@ sysctl -p
 0. awk 两个文件关联处理：  
   比如输出a 文件第一列，与b文件种第二列相等的数据：  
   ```shell
-   awk 'NR==FNR{a[$1]=$2;next} {if(a[$2]){print $2"\t"a[$2];}}' a b 
-```
+   awk 'NR==FNR{a[$1]=$2;next} {if(a[$2]){print $2"\t"a[$2];}}' a b   
+```  
   解释一下这个命令：当NR==FNR时，即读取第一个文件的时候，先用循环把1.txt中的信息存到数组a中；当NR不等于FNR时，即读取第二个文件的时候，此时$2对应与b中user列，若数组a中有对应与当前行user的记录，则打印user(即$2)和passwd(即a[$2])。
 >其实在处理单个文件时，NR与FNR都一样，表示当前读取的行号，如执行awk '{print NR}' a 和执行 awk '{print FNR}' a，结果都一样，均为
   ```c
@@ -110,6 +110,10 @@ sysctl -p
 6 3
 ```
 
+0. awk 使用ｓｈｅｌｌ变量
+  ```shell
+awk -vnvar="$var" '{print nvar}'
+```
 0. mysql 查看未提交的事务 
 0. **mysql thread stack overrun**
   ```mysql
