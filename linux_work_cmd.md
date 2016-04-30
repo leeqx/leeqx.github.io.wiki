@@ -1,5 +1,7 @@
 # linux 开发常用的命令
-
+0. git 删除远程分支
+   0. 首先在本地分支：`git branch -D branchname`
+   0. 然后 `git push origin :branchname` `注意：origin 与: 之间的空格是必须的`
 0. mysqldump innodb   
   ```mysql
 mysqldump备份不锁表:加上--lock-tables=false参数,如果是innodb,则加上--single-transcation比较好。  
