@@ -1,4 +1,10 @@
 # linux 开发常用的命令
+0. vim 删除空行:g/^$//d
+0. linux 查看网卡统计信息
+-n参数很有用，他有6个不同的开关：`DEV | EDEV | NFS | NFSD | SOCK | ALL` 。DEV显示网络接口信息，EDEV显示关于网络错误的统计数据，NFS统计活动的NFS客户端的信息，NFSD统计NFS服务器的信息，SOCK显示套 接字信息，ALL显示所有5个开关。它们可以单独或者一起使用。我们现在要用的就是-n DEV了。  
+```shell
+输入命令：sar –n DEV 1 4 // 每秒钟采集4次  
+```
 0. git 删除远程分支
    0. 首先在本地分支：`git branch -D branchname`
    0. 然后 `git push origin :branchname` `注意：origin 与: 之间的空格是必须的`
