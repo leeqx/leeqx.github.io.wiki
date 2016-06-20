@@ -1,5 +1,11 @@
 # TCP/IP 编程读书笔记
 ---
+0. **TCP/IPd定时器种类、个数  
+ `4种定时器、7个`  
+  重传计时器：Retransmission Timer  
+  坚持计时器：Persistent Timer  
+  保活计时器：Keeplive Timer  
+  时间等待计时器：Time_Wait Timer  
 0.  **TCP/IP是一种流协议**  
   >  意味着数据是以字节流的形式传递给接收者，没有固定的“报文”或者“报文边界”。  
   Send函数只是将数据复制到发送端的协议栈中，然后就返回。至于要发送多少数据由TCP决定（前提是tcpsocket）。
