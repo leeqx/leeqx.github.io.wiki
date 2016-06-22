@@ -1,8 +1,24 @@
 # linux 开发常用的命令
+0. linux /proc/pid/syscall
+  /proc/pid/syscall可以协助定位系统调用的问题  
+
+  ```shell
+ ubuntu:~ # cat /proc/8443/syscall
+  0 0x7 0x70f000 0x1000 0x0 0x7f33e1532e80 0x7f33e1532ed8 0x7fff3a6b8718 0x7f33e128cf00
+```  
+第一个数字是系统调用号，后面是参数。不同的系统调用所需的参数个数不同。这里的字段数是按最大参数数量来的，所以不一定每个参数字段都有价值。那么怎么知道系统调用号对应哪个系统调用呢？在头文件 /usr/include/asm/unistd_64.h 中都有定义。也可以用个小脚本来快速查找：  
+  ```shell
+#!/bin/bash
+# usage: whichsyscall <syscall_nr>
+nr="$1"
+file="/usr/include/asm/unistd_64.h"
+gawk '$1=="#define" && $3=="'$nr'" {sub("^__NR_","",$2);print $2}' "$file"
+```
 0. vim 删除空行:g/^$//d
 0. linux 查看网卡统计信息
--n参数很有用，他有6个不同的开关：`DEV | EDEV | NFS | NFSD | SOCK | ALL` 。DEV显示网络接口信息，EDEV显示关于网络错误的统计数据，NFS统计活动的NFS客户端的信息，NFSD统计NFS服务器的信息，SOCK显示套 接字信息，ALL显示所有5个开关。它们可以单独或者一起使用。我们现在要用的就是-n DEV了。  
-```shell
+-n参数很有用，他有6个不同的开关：`DEV | EDEV | NFS | NFSD | SOCK | ALL` 。DEV显示网络接口信息，EDEV显示关于网络错误的统计数据，NFS统计活动的NFS客户端的信息，NFSD统计NFS服务器的信息，SOCK显示套 接字信息，ALL显示所有5个开关。它们可以单独或者一起使用。我们现在要用的就是-n DEV了。
+  
+  ```shell
 输入命令：sar –n DEV 1 4 // 每秒钟采集4次  
 ```
 0. git 删除远程分支
