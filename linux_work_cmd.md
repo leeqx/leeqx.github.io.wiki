@@ -1,4 +1,6 @@
 # linux 开发常用的命令
+0. vmstat 查看系统虚拟内存等使用情况
+   vmstat 2 3 #没两秒采集一次采集3次
 0. linux /proc/pid/syscall
   /proc/pid/syscall可以协助定位系统调用的问题  
 
@@ -82,6 +84,42 @@ net.ipv4.tcp_keepalive_intvl = 15
 net.ipv4.tcp_keepalive_probes = 3
 net.ipv4.ip_local_port_range = 1024    65000
 net.ipv4.netfilter.ip_conntrack_tcp_timeout_established = 1800
+
+
+# sock 优化
+more /proc/sys/net/core/somaxconn
+echo 50000 > /proc/sys/net/core/somaxconn
+
+# 加快TCP回收
+cat /proc/sys/net/ipv4/tcp_tw_recycle # 默认值0：不自动回收
+echo 1 > /proc/sys/net/ipv4/tcp_tw_recycle 
+
+# 空的TCP回收利用
+cat /proc/sys/net/ipv4/tcp_tw_reuse
+echo 1 > /proc/sys/net/ipv4/tcp_tw_reuse
+
+# 不做洪水抵御
+cat /proc/sys/net/ipv4/tcp_syncookies
+echo 0 > /proc/sys/net/ipv4/tcp_syncookies
+
+# 编辑 vim /etc/sysctl.conf 文件永久优化
+vm.swappiness = 0
+net.ipv4.neigh.default.gc_stale_time=120
+net.ipv4.conf.all.rp_filter=0
+net.ipv4.conf.default.rp_filter=0
+net.ipv4.conf.default.arp_announce = 2
+net.ipv4.conf.all.arp_announce=2
+net.ipv4.tcp_max_tw_buckets = 5000
+net.ipv4.tcp_syncookies = 0            # SYN等待队列溢出时，启用cookies来处理 0关闭1启用
+net.ipv4.tcp_max_syn_backlog = 10240   # 表示未收到客户端确认信息的连接（SYN消息）最大长度
+net.ipv4.tcp_synack_retries = 2        # 重试次数
+net.ipv4.conf.lo.arp_announce=2
+net.ipv4.tcp_tw_reuse = 1              # 空的TCP回收利用 0关闭 1启用
+net.ipv4.tcp_tw_recycle = 1            # 加快TCP回收 0关闭 1启用
+net.core.somaxconn = 262144            # 限制监听(LISTEN)队列最大数据包的数量
+
+# 立即生效
+sysctl -p /etc/sysctl.conf
 ```
 0. 高并发 /proc/sys/net/core/somaxconn
   修改somaxconn，该内核参数默认值一般是128，对于负载很大的服务程序来说大大的不够。一般会将它修改为2048或者更大。  
