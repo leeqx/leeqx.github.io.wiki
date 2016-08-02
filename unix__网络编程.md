@@ -50,6 +50,17 @@ N/A
 >  0. 对端以期望的ACK响应  
 >  0. 对端以RST响应，它告知本端TCP：对端已经崩溃且已经重启。该套接字的待处理错误置为ECONNRESET，套接字本身则被关闭  
 >  0. 对端对保持存活探测分节没有任何响应。 如果根本没有响应该套接字的待处理错误置为ETIMEOUT套接字本身则被关闭
+另外可能还需要结合一下选项设置间隔、次数：
+  ```c
+int keepAlive = 1;
+Setsockopt(listenfd, SOL_SOCKET, SO_KEEPALIVE, (void*)&keepAlive, sizeof(keepAlive));  //打开自动探测
+int                 keepIdle = 1000;  
+int                 keepInterval = 10;
+int                 keepCount = 10;
+Setsockopt(listenfd, SOL_TCP, TCP_KEEPIDLE, (void *)&keepIdle, sizeof(keepIdle));        //首次探测需要空闲多久才探测
+Setsockopt(listenfd, SOL_TCP,TCP_KEEPINTVL, (void *)&keepInterval, sizeof(keepInterval));//两次探测时间间隔
+Setsockopt(listenfd,SOL_TCP, TCP_KEEPCNT, (void *)&keepCount, sizeof(keepCount));        //发送几次探测
+```
 
 0. SO_LINGER  
 > 本选项制定close函数对面向链接的协议如何操作。默认的操作是立即返回（l_onoff=0);如果l_onoff != 0 && l_linger!=0 那么将会等待数据和FIN的确认后close才返回（至于等待多久由l_linger 指定，如果该值指定的时间太短，那么close将会返回-1且errno将会被设置成EWOULDBLOCK）  
