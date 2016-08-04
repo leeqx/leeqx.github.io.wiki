@@ -138,3 +138,49 @@ Setsockopt(listenfd,SOL_TCP, TCP_KEEPCNT, (void *)&keepCount, sizeof(keepCount))
 > 如何断开UPD链接？ 再次调用connect此时sin_family 指定为AF_UNSPEC 这样就会断开已经链接的套接字，可能会返回EAFNOSUPPORT，不过没有关系。  
 > 链接与未链接的UDP套解字性能如何呢？  
 > 对于未链接的UDP套解字每次发送数据时呢和暂时链接该套接字发送数据，然后断开。  
+```c
+      #include<sys/socket.h>    
+    1 #include <arpa/inet.h>
+    2 #include <netinet/in.h>
+    3 #include <stdio.h>
+    4 #include <unistd.h>
+    5 #include <string.h>
+    6 #include <stdlib.h>
+    7 #include <errno.h>
+    8
+    9 #define LOG(fmt,...) printf("%s %s %d:" fmt,__FILE__,__func__,__LINE__,__VA_ARGS__)
+   10 int main()
+   11 {
+   12     struct sockaddr_in addr;
+   13     bzero(&addr,sizeof(addr));
+   14     addr.sin_family = AF_INET;
+   15     addr.sin_port   = htons(80);
+   16     inet_pton(AF_INET,"127.0.0.1",&addr.sin_addr);
+   17
+   18     int sock = socket(AF_INET,SOCK_DGRAM,0);
+   19     int ret=connect(sock,(struct sockaddr*)&addr,sizeof(addr));
+   20     LOG("connect 1 ret=%d\n",ret);
+   21     ret=connect(sock,(struct sockaddr*)&addr,sizeof(addr));
+   22     LOG("connect 2 ret=%d\n",ret);
+   23
+   24     addr.sin_port   = htons(8080);
+   25     ret=connect(sock,(struct sockaddr*)&addr,sizeof(addr));
+   26     LOG("connect 3 ret=%d\n",ret);
+   27     ret = write(sock,"123",3);
+   28     LOG("write ret=%d: %s\n",ret,strerror(errno));
+   29     addr.sin_family = AF_UNSPEC;
+   30     ret = connect(sock,(struct sockaddr*)&addr,sizeof(addr));
+   31     LOG("connect 4 ret=%d\n",ret);
+   32     ret = write(sock,"123",3);
+   33
+   34     LOG("write ret=%d: %s\n",ret,strerror(errno));
+   35     return 0;
+   36 }
+output:
+   udp_connect.cpp main 23:connect 1 ret=0
+   udp_connect.cpp main 25:connect 2 ret=0
+   udp_connect.cpp main 29:connect 3 ret=0
+   udp_connect.cpp main 30:write ret=3: Success
+   udp_connect.cpp main 33:connect 4 ret=0  ====>close UPD connect
+   udp_connect.cpp main 35:write ret=-1: Destination address required
+```
