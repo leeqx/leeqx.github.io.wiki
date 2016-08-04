@@ -123,3 +123,18 @@ Setsockopt(listenfd,SOL_TCP, TCP_KEEPCNT, (void *)&keepCount, sizeof(keepCount))
 
 0. TCP_NODELAY  
 > 开启本选项监会禁止TCP Nagle算法，默认情况下该算法是启动的。
+
+### 第八章 UDP套接字编程  
+  0. UDP的connect函数   
+
+    > UDP socket也可以调用connect，然而虽然调用了connect但是它不会跟TCP一样进行三次握手。内核只是检查  
+> 是否存在立即可知的错误(例如目的不可达)和记录对端的IP地址和端口号  
+> 注意通过socket创建的UDP默认是位连接的;同时已链接的UDP套接字仅仅与一个IP地址交换数据报，因为connect到广播或者多播地址也是可能的。 
+> 对于已经链接的UDP有以下特点：  
+>    0. 再也不能给该UDP套接字输出操作指定目的IP地址和端口号，也就是是我们使用sendto时第五个参数（套接字地址接口指针）必须为NULL，第六个参数必须为0（套接字地址结构大小）;或者直接使用write、send、sendmsg进行输出    
+>    0. 同时也不必使用recvfrom来获取数据报的发送者，而改用read、write或者recvmsg  
+>    0. 已链接的UPD套接字引发的异步错误会返回给他们所在的进程，而未连接的UDP套接字不接受任何异步错误。   
+> 对于已经连接的UDP可以调用多次connect（指定新的ip地址和端口号)，这点与TCP不同，tcp套接字只允许调用依次connect   
+> 如何断开UPD链接？ 再次调用connect此时sin_family 指定为AF_UNSPEC 这样就会断开已经链接的套接字，可能会返回EAFNOSUPPORT，不过没有关系。  
+> 链接与未链接的UDP套解字性能如何呢？  
+> 对于未链接的UDP套解字每次发送数据时呢和暂时链接该套接字发送数据，然后断开。  
