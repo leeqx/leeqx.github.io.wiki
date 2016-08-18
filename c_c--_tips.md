@@ -1,4 +1,47 @@
 # C/C++ 知识点  
+0. c++ 萃取技术（根据参数获取对应的成员）  
+
+    ```c  
+struct MyTestType
+{
+};
+template<typename U>
+struct Test
+{
+   typedef  U    LocalMyType;
+};
+模板泛化
+template<typename T>
+struct Traits {};
+模板完全特化
+template<>
+struct Traits<MyTestType>
+{
+      int a;
+      int b;
+};
+
+template<typename TYPE>
+TYPE TPrintf(TYPE t)
+{
+     printf("%d %d\n", Traits<typename TYPE::LocalMyType>::a,Traits<typename TYPE::LocalMyType>::b);
+}
+struct MyTestType tt;
+TPrintf(tt);
+```
+这里如果没有萃取技术，在TPrintf中想要获取模板参数原型是不可能的
+0. 结构体成员偏移量
+    
+    ```c
+   struct Test  
+   {  
+     int a;  
+     int b;  
+   };  
+#define GET_MEMBER_OFFSET (_type,_mem) &(((struct _type*)0)->_mem)  
+GET_MEMBER_OFFSET(Test,a) ---->0  
+GET_MEMBER_OFFSET(Test,b) ---->4  
+```
 0. 递归全排列
 算法很简单：将每个数组元素都依次与最后一个元素交换，然后递归的生成其余排列。
   ```c
