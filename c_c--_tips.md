@@ -1,35 +1,115 @@
 # C/C++ 知识点  
 0. c++ 萃取技术（根据参数获取对应的成员）  
 
-    ```c  
-struct MyTestType
+    ```c
+struct MyTest
 {
-};
-template<typename U>
-struct Test
-{
-   typedef  U    LocalMyType;
-};
-模板泛化
-template<typename T>
-struct Traits {};
-模板完全特化
-template<>
-struct Traits<MyTestType>
-{
-      int a;
-      int b;
-};
-
+    typedef int  value_type;
+    value_type get(){return 1;}
+};  
 template<typename TYPE>
-TYPE TPrintf(TYPE t)
+TYPE::value_type GetValue(TYPE t)
 {
-     printf("%d %d\n", Traits<typename TYPE::LocalMyType>::a,Traits<typename TYPE::LocalMyType>::b);
+    reutrn t.get();
 }
-struct MyTestType tt;
-TPrintf(tt);
+在没有使用萃取技术前，上面的方法对于下面的调用返回的是：
+struct MyTest a;
+GetValue(a);  // 返回1
+int b=1;
+GetValue(b); // 此时由于b是内建类型无法定义value_type 和get这两个属性
+那么我们如何做呢？
+------------------------------------------------------
+template<typename T>
+struct MyTest{
+    typedef T value_type;
+    value_type get() { return "test";}
+};
+//泛化模板（1）
+template<typename T>
+struct Traits {
+    typedef typename T::value_type value_type;
+    value_type get(T obj) { return obj.get();}
+};
+//模板完全特化（由于所有木板参数都特化了，如果只是部分参数特化则称为偏特化)（2）
+template<>
+struct Traits<int>
+{
+    typedef int  value_type;
+    value_type  get(int obj){return 1;}
+};
+// 对int*特化（3）
+template<>
+struct Traits<int*>
+{
+    typedef int value_type;
+    value_type  get(int *obj) { return 2;}
+};
+//此时GetValue方法可以改写成：
+template<typename T>
+typename Traits<T>::value_type GetValue(T t)
+{
+     Traits<T>().get(t);
+}
+
+int main()
+{
+    int a = 1;
+    printf("%d\n",GetValue(a));//对应调用Traits(2)
+    printf("%d\n",GetValue(&a));// 调用Traits(3)
+    struct MyTest<char*> tt;
+    printf("%s\n",GetValue<MyTest<char*> >(tt)); //调用traits(1)
+}
+输出：
+1
+1
+test
 ```
-这里如果没有萃取技术，在TPrintf中想要获取模板参数原型是不可能的
+由上可见，此时GetValue已经支持int int*,如果想要支持其他类是的内建模型则需要实现其对应的Traits（相当与代理)
+    ```
+class CComplexObject
+{
+    public:
+        void clone(){ printf("in clone");}
+};
+template<typename T,bool isClonable>
+class XContainer
+{
+    public:
+        enum { Clonable=isConable};
+        void clone(T*pobj)
+        {
+            Traits<isCloneable>().clone(pobj);
+        }
+
+        template<bool flag>
+        class Traits<true>
+        {
+            public:
+                void clone(T* pobj)
+                {
+                    pobj->clone();
+                }
+        };
+        template<bool flag>
+            class Traits<false>
+            {
+                void clone(T*pobj)
+                {
+                    printf(" non clonable");
+                }
+            };
+};
+int main()
+{
+    int *p1 = 0;
+    CComplexObject *p2 = 0;
+    XContainer<int,false> n1;
+    XContainer<CComplexObject,true> n2;
+    n1.clone(p1);
+    n2.clone(p2);
+    return 0;
+}
+```
 0. 结构体成员偏移量
     
     ```c
