@@ -1,4 +1,10 @@
 # C/C++ 知识点  
+0. map 循环删除元素  
+
+    ```c
+   for(map<int,int>::iterator it = m.begin(); it != m.end();it++)
+       m.erase(it++); // 或者 it = m.erase(it);
+```
 0. c++ 萃取技术（根据参数获取对应的成员）  
 
     ```c
