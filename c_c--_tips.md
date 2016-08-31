@@ -1,4 +1,30 @@
 # C/C++ 知识点  
+0. select 1024 限制问题 
+  > KERNEL部分    
+1.首先我需要重新修改     
+/usr/src/linux/include/linux/posix_types.h中__FD_SETSIZE的大小   
+2.重新编译KERNEL并启动进入这个新的KERNEL   
+用户应用部分   
+3.修改   
+/usr/include/linux/posix_types.h中__FD_SETSIZE的大小   
+/usr/include/bits/typesizes.h中__FD_SETSIZE的大小   
+4.重新编译应用程序   
+5.修改可以打开的最大文件数   
+（1）通过ulimit -n 修改 或者   
+（2）在自己应用程序中调用setrlimit修改   
+这里我有几个小问题：   
+1.有文档提到还要同时修改   
+/proc/sys/fs/file-max   
+/proc/sys/fs/file-nr   
+/proc/sys/fs/inode-nr   
+这样类似的文件，但是以我的理解，好像对2.6的KERNEL不再需要   
+2.有些文档好像还提到了修改glibc库   
+按我的理解，似乎也不需要   
+3.还有文档提到编译自己的应用程序的时候需要加上   
+-DFD_SETSIZE=nnn   
+按我的理解，也不需要   
+> 4./proc下的文件有没有详细的说明，我是说对内涵2.6来说   
+ 
 0. map 循环删除元素  
 
     ```c
