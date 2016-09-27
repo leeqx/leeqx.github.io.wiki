@@ -1,4 +1,33 @@
 # linux 开发常用的命令
+0. out of socket memory 
+   linux 内核提示这个错误信息（dmesg 查看内核消息），产生这个错误信息的两个原因：
+   0. orphan socket 太多（孤儿）
+   0. tcp socket memory用尽了
+   
+   *查看内存页面大小*  
+   > $ getconf PAGESIZE  
+    4096
+
+   *查看孤儿socket配置*  
+   >$ cat /proc/sys/net/ipv4/tcp_max_orphans  
+
+   *查看系统分配给tcp的内存*  
+   >$ cat /proc/sys/net/ipv4/tcp_mem  
+     69618   92825   139236  
+    第一个数字表示，当 tcp 使用的 page 少于 69618 时，kernel 不对其进行任何的干预
+    第二个数字表示，当 tcp 使用了超过 92825 的 pages 时，kernel 会进入 “memory pressure” 
+    第三个数字表示，当 tcp 使用的 pages 超过 139236 时，我们就会看到题目中显示的信息
+
+   *查看socket实际链接等情况*  
+   >$ cat /proc/net/sockstat
+     sockets: used 116
+     TCP: inuse 3 orphan 0 tw 4 alloc 4 mem 110
+     UDP: inuse 1 mem 1
+     UDPLITE: inuse 0
+     RAW: inuse 0
+     FRAG: inuse 0 memory 0
+ 可以看到，实际使用的 mem(110) 远远小于 69618，所以，“Out of socket memory”的错误是由于第一种情况引起的。
+
 0. vmstat 查看系统虚拟内存等使用情况
    vmstat 2 3 #没两秒采集一次采集3次
 0. linux /proc/pid/syscall
