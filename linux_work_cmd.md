@@ -1,9 +1,10 @@
 # linux 开发常用的命令
 0. tcpdump 抓包只输出 data部分（hex）
   ```shell
- tcpdump -t tcp -s 0 port 9101 -i any -A -v -nn -c 10 -x 2>/dev/null|grep -v ">"|grep -v TCP|grep 0x|sed "s/0x0000:/####/g"|tr -t "\n" " "|awk '{print substr($1,105)}'|awk  '{a="";for(i=2;i<NF;i++){ if($i=="####"){i=i+39; print a;a=""}else if(substr($i,length($i),1)!=":"){ a=a$i}} print "\n"}'
+ tcpdump -t tcp -s 0 port 9101 -i any -A -v -nn -c 10 -x 2>/dev/null|grep -v ">"|grep -v TCP|grep 0x|sed "s/0x0000:/####/g"|tr -t "\n" " "|awk  '{a="";for(i=2;i<NF;i++){ if($i=="####"){i=i+39; print a;a=""}else if(substr($i,length($i),1)!=":"){ a=a$i}} print "\n"}'|awk '{print substr($1,105)}'
 ```
-
+  遇到0x0000: 则是新的一本数据包的开始；
+  最后过滤掉前面的105个字节。
 0. out of socket memory 
    linux 内核提示这个错误信息（dmesg 查看内核消息），产生这个错误信息的两个原因：
    0. orphan socket 太多（孤儿）
