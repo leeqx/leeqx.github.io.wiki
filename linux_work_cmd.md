@@ -1,4 +1,32 @@
 # linux 开发常用的命令
+0.  linux 内存
+  ```shell
+[root@server ~]# free -m
+total       used       free     shared    buffers     cached
+Mem:           249        163         86          0         10         94
+-/+ buffers/cache:         58        191
+Swap:          511          0        511
+
+其中:
+
+total 内存总数
+
+used 已经使用的内存数
+
+free 空闲的内存数
+
+shared 多个进程共享的内存总额
+
+buffers Buffer Cache和cached Page Cache 磁盘缓存的大小
+
+-buffers/cache 的内存数:used - buffers - cached
+
++buffers/cache 的内存数:free + buffers + cached
+
+可 用的memory=free memory+buffers+cached
+
+有了这个基础后,可以得知,我现在used为 163MB,free为86,buffer和cached分别为10,94
+```
 0. tcpdump 抓包只输出 data部分（hex）  
   ```shell  
  tcpdump -t tcp -s 0 port 9101 -i any -A -v -nn -c 10 -x 2>/dev/null|grep -v ">"|grep -v TCP|grep 0x|sed "s/0x0000:/####/g"|tr -t "\n" " "|awk  '{a="";for(i=2;i<NF;i++){ if($i=="####"){i=i+39; print a;a=""}else if(substr($i,length($i),1)!=":"){ a=a$i}} print "\n"}'|awk '{print substr($1,105)}'  
