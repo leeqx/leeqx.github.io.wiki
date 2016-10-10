@@ -1,4 +1,8 @@
 # linux 开发常用的命令
+0. pmap 内存泄漏调试  
+  [gdb pmap 内存泄漏检测](http://m.blog.csdn.net/article/details?id=50504608)
+0. Epoll事件事件检测  
+ ([epoll事件检测](https://my.oschina.net/liangzi1210/blog/160455))
 0.  linux 内存
   ```shell
 [root@server ~]# free -m
