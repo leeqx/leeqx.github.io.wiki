@@ -1,7 +1,7 @@
 ## linux 服务器性能分析
-0. 网络连接数
- cat /proc/net/sockstat
- 或者ss 进行统计（比较慢）
+0. 网络连接数  
+ cat /proc/net/sockstat  
+ 或者ss 进行统计（比较慢）  
 0. 系统dmesg提示 socket out of memory
   0. 首先查看系统socket使用了多少，参考1.
   0. 查看系统给tcp分配的内存大小限制  
@@ -32,6 +32,7 @@
    >RAW: infuse 0  
    >FRAG: inuse 0 memory 0  
    注意这里的orphan 往往会被内核x2 或者x4，所以有时候看到这里的orphan数比较小，但是却有out of socket memory的提示，有可能就是这个放大倍数导致的。
+  关于孤儿socket 可以参考：[孤儿socket](http://www.aichengxu.com/view/2486870)
 0. 一个tcp socket占用多大内存
   首先socket包括本地ip、端口，对端ip、端口；发送、接收缓冲区等（跟配置有关）。  
   如果按照上面最小的读写缓冲区来算那么一个socket大概占用8K的内存。  
