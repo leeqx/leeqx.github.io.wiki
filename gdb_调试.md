@@ -54,7 +54,15 @@
 ```
 (gdb) bt 
 ```
-
-
+0. 查看进程内存映像  
+（gdb)info proc mappings
+0. 查看进程镜像中heap的内容 ：
+```
+ (gdb)set height 0        #设置高位为0，打印日志时可以持续输出  
+ (gdb)set logging on      #打开日志  
+（gdb)x/10a 0x0009123  
+ ```
+输入的日志在gdb.txt 可以结合c++filt 分析heap中的内容，如果类对象有虚函数，那么new的对象如果没有free掉将会在heap中保留
+根据该特点可以用于分析内存泄漏。  
 
 
