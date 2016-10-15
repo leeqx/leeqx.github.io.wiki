@@ -1,9 +1,1 @@
-# Poor
-## Poor
-### Poor
-#### Poor
-##### Poor
-#### Poor
-### Poor
-## Poor
-# Poor
+[Leeqx](https://leeqx.github.io)
