@@ -11,3 +11,6 @@ Copying output to gdb.txt.
 (gdb) x/13087744a 0x0000000001d6b000
 ```
 13087744a 表示打印13087744个地址，该值是由heap的大小计算出来的：1024*102248/8 (一个64位机器系统上的指针长度)
+
+参考：
+[利用进程信息gdb pmap进行内存泄漏定位](http://m.blog.csdn.net/article/details?id=50504608)
