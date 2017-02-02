@@ -1,4 +1,49 @@
 # C/C++ 知识点  
+0. 编译期的factorial  
+  ```c
+#include <stdio.h>
+#include <unistd.h>
+#include <time.h>
+
+
+template<typename ResultType,int N>
+class Factorial {
+    public:
+        enum { value = (ResultType)N*Factorial<ResultType,N-1>::value };
+};
+
+template<typename ResultType>
+class Factorial<ResultType,1> {
+    public:
+        enum { value =(ResultType)1 };
+};
+
+
+template<typename ResultType>
+ResultType factorial(int n)
+{
+    if(n != 1)
+    {
+        return n * factorial<ResultType>(n-1);
+    } else {
+        return 1;
+    }
+}
+
+#define PRIME    100
+int main(int argc,char* argv[])
+{
+#define PRINTTYPE "%llu"
+    printf("Factorial:" PRINTTYPE "\n",Factorial<unsigned long long,PRIME>::value);
+
+    time_t btime,etime;
+    btime = time(NULL);
+    printf("Factorial2:" PRINTTYPE "\n",factorial<unsigned long long>(PRIME));
+    etime = time(NULL);
+    printf("time cost:%lu\n",etime - btime);
+    return 0;
+}
+```
 0. select 1024 限制问题 
   > KERNEL部分    
 1.首先我需要重新修改     
