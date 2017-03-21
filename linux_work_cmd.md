@@ -1,5 +1,10 @@
 
 # linux 开发常用的命令
+0. perf  
+1.perf stat -B -r 10 -p 4623  
+ 2.perf record -e cycles -a -p 4623 -g  
+  perf report -g  
+3.perf top -p 4623 -K    
 0. c\c++文件提示 文件开始处包含了不明中文字符，如果确认没有明文显示的中文类字符，那么可以用vi打开，然后：set nobomb ，保存即可
   通常这种情况是因为存储是采用了有bomb的utf8
 0. pmap 内存泄漏调试  
@@ -11,9 +16,9 @@
 (1) select 捕捉可读事件，read返回0
 (2) epoll 捕捉可读事件，read返回0
 (3) 主动 read 返回错误
-(4) 主动 write 返回错误
-2、处理异常网络断开
-(1) 应用层KeepAlive检测
+(4) 主动 write 返回错误  
+2、处理异常网络断开  
+(1) 应用层KeepAlive检测  
 在应用层协议加入心跳握手机制，维护服务端跟客户端之间的连通状态，是最普遍最保险的办法。 客户端定时向服务端发送探测包，若服务端回应则说明服务端在线，否则作离线处理；服务端也可对长期未发送探测包的客户端作离线处理。 该方案所有系统都支持，跨平台性好；对端跟自身出现网络故障都能检测到。不足之处在于它需要应用层协议支持，程序内部需要长期维护心跳握手包，相对比较繁琐。
 (2) 传输层KeepAlive检测
 除了应用层 KeepAlive 检测机制外，TCP 内部也集成了 KeepAlive 机制，默认关闭，开启它很方便。对端跟自身出现网络故障都能检测到。但不是所有的系统都支持，而且有些系统虽然支持但会影响到所有套接字，消耗额外的宽带和流量，不建议使用。
@@ -68,10 +73,10 @@ a、跨平台性不佳。
 可以成功移植到 Linux、Android、Windows平台，但由于 iPhone 平台上获取MAC跟IP的参数不同，需特殊处理。
 b、实时性跟灵活性不高。
 c、耗费资源，影响性能。
->d、只能检测自身网络故障
+>d、只能检测自身网络故障  
 
- ([epoll事件检测](https://my.oschina.net/liangzi1210/blog/160455))
-0.  linux 内存
+ ([epoll事件检测](https://my.oschina.net/liangzi1210/blog/160455))  
+0.  linux 内存  
   ```shell
 [root@server ~]# free -m
 total       used       free     shared    buffers     cached
