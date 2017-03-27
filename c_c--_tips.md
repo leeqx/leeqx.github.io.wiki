@@ -1,4 +1,40 @@
 # C/C++ 知识点  
+
+0. 子进程正常退出会不会返回SIGCHLD信号
+  ```c
+   1 #include <sys/wait.h>
+   2 #include <signal.h>
+   3 #include <stdio.h>
+   4 #include <stdlib.h>
+   5 #include <unistd.h>
+   6 void sig_handler(int sig)
+   7 {
+   8     printf("catch signal:%d SIGCHILD=%d getpid=%d getppid=%d\n",sig,SIGCHLD,getpid(),getppid());
+   9     int status;
+  10     pid_t pid = wait(&status);
+  11     printf("pid %d exit\n",pid);
+  12     kill(getpid(),SIGABRT);
+  13 }
+  14 int main( int argc,char* argv[])
+  15 {
+  16     struct sigaction action;
+  17     action.sa_handler = sig_handler;
+  18     sigaction(SIGCHLD,&action,NULL);
+  19 
+  20     pid_t pid = 0;
+  21     if((pid=fork()) == 0){
+  22         printf("this is child process:%d %d\n",getpid(),getppid());
+  23         exit(-1); // 这里如果是exit(0) 那么将不会触发SIGCHLD 信号
+  24     }
+  25     while(1) sleep(100000);
+  26     return 0;
+  27 }
+  output:
+    this is child process:881 880
+    catch signal:17 SIGCHILD=17 getpid=880 getppid=6871
+    pid 881 exit
+    Aborted
+  ```
 0. 编译期的factorial  
   ```c
 #include <stdio.h>
