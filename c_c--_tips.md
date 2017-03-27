@@ -1,6 +1,6 @@
 # C/C++ 知识点  
 
-0. 子进程正常退出会不会触发SIGCHLD信号
+0. 子进程正常退出会不会触发SIGCHLD\SIGSEV信号
   ```c
    1 #include <sys/wait.h>
    2 #include <signal.h>
@@ -24,7 +24,7 @@
   20     pid_t pid = 0;
   21     if((pid=fork()) == 0){
   22         printf("this is child process:%d %d\n",getpid(),getppid());
-  23         exit(-1); // 这里如果是exit(0) 那么将不会触发SIGCHLD 信号，这里也有可能是需要exit(EXIT_FAILURE);才会触发信号
+  23         exit(-1); // 这里如果是exit(0) 那么将不会触发SIGCHLD 信号，这里也有可能是需要exit(EXIT_FAILURE)产生SIGSEV;才会触发信号
   24     }
   25     while(1) sleep(100000);
   26     return 0;
