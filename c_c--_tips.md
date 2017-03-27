@@ -1,6 +1,6 @@
 # C/C++ 知识点  
 
-0. 子进程正常退出会不会返回SIGCHLD信号
+0. 子进程正常退出会不会触发SIGCHLD信号
   ```c
    1 #include <sys/wait.h>
    2 #include <signal.h>
