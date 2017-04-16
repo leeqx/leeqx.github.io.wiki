@@ -140,10 +140,109 @@
   约定函数参数从又到左入栈。
 
   ```asm
-    参数 #N  <----- N*4 + 4(%ebp)
-    ...
+    参数 #N  <----- N*4 + 4(%ebp)    [高地址]
+    ...                       
     参数 2   <----- 12(%ebp)
     参数 1   <----- 8(%ebp)
     返回地址  <----- 4(%ebp)
-    旧%ebp   <----- (%esp) 和 （%ebp)
+    旧%ebp   <----- (%esp) 和 （%ebp) [低地址]
+    局部变量 1 <---- -4(%ebp)
+    局部变量 2 <---- -8(%ebp) 和 （%esp)
   ```
+  从上面可以看出 通过%ebp寄存器可以获取到参数、局部变量  
+  如果需要从函数返回，那么需要执行一下指令   
+  ```asm
+   movl %ebp,%esp
+   popl %ebp
+   ret
+  ```
+* 函数示例    
+  计算2^3 + 5^2  
+
+  ```asm
+    #主程序中的所有内容都存储在寄存器中，
+    #因此数据段不含任何内容
+    .section .data
+    .section .text
+    .globl _start
+
+    _start:
+      pushl $3
+      pushl $2
+      call power
+      addl $8, %esp
+      pushl %eax
+     
+      pushl $2
+      pushl $5
+      call power
+      addl $8, %esp
+      
+      popl %ebx
+     
+      addl %eax, %ebx
+     
+      movl $1, %eax
+      int $0x80
+   .type power,@function   #告诉连接器 factorial 是个函数，处罚法我们需要在别的程序中使用factorial函数，否则这条指令不是必须的。
+   power:
+     pushl %ebp
+     movl  %esp,%ebp
+     subl  $4,%esp
+     movl 8(%ebp),%ebx
+     movl 12(%ebp),%ecx
+
+     movl %ebx, -4(%ebp)
+   power_loop_start:
+     cmpl $1,%ecx
+     je end_power
+     movl -4(%ebp),%eax
+     imull %ebx,%eax
+     movl %eax, -4(%ebp)
+
+     decl %ecx
+     jmp power_loop_start
+   
+    end_power:
+      movl -4(%ebp),%eax
+      movl %ebp,%esp
+      popl %ebp
+      ret
+  ```
+* 递归调用函数  
+    ```asm
+    .section .data
+    #本程序无全局数据
+    .section .text
+ 
+    .globl _start
+    .globl factorial #除非我们希望与其他程序共享该函数，否则无需此项
+    _start:
+      pushl $4
+      call factorial
+      addl $4,%esp
+      movl %eax,%ebx
+
+      movl $1, %eax
+      int $0x80
+   
+      # 这是实际函数的含义
+      .type factorial,@function
+      factorial:
+        pushl %ebp
+        movl  %esp,%ebp
+        movl 8(%ebp),%eax
+        cmpl $1, %eax
+        je end_factorial
+        decl %eax          #否则就递减
+        pushl %eax
+        call factorial
+        movl 8(%ebp),%ebx
+
+        imull %ebx,%eax
+       
+      end_factorial:
+        movl %ebp, %esp
+        popl %ebp
+        ret
+    ```
