@@ -107,8 +107,8 @@
 
     .globl _start
     _start:
-      movl $0 $edi  $0移入索引寄存器
-      movl data_items(,%edi,4) #加载第一个元素到%eax
+      movl $0,%edi  $0移入索引寄存器
+      movl data_items(,%edi,4), %eax#加载第一个元素到%eax
       movl %eax ,%ebx    #%ebx 存放最大值，由于是第一项所以就是最大值
 
     start_loop:
