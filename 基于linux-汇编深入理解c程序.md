@@ -112,7 +112,7 @@
       movl %eax ,%ebx    #%ebx 存放最大值，由于是第一项所以就是最大值
 
     start_loop:
-      cmpl $0 $eax        #数据中0 作为数据结束的标志
+      cmpl $0,$eax        #数据中0 作为数据结束的标志
       je loop_exit
       incl %edi           #索引指向下一个元素
       movl data_items(,%edi,4) ,%eax
