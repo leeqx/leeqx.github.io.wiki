@@ -11,5 +11,9 @@
    一般情况下大部分指令执行需要一个cpu cycles（1/3 nanoseconds）  
 0. 一般情况下一条tcp链路占用多大内存？  
   socket：3.0K + 0.5K=3.5KB  
-0. epoll 一个文件句柄占用多大内存？  
-   fd=160 byte  
+  建立了epoll来监听长连接的socket fd。根据epoll的实现，在64位环境下，epoll在内核中需要为每个fd消耗160Bytes[i]。
+  这部分内存可以通过slabtop查看。 
+  在网络层中，还需要struct sock数据结构来表示socket。
+  内核中socket相关的内存消耗都是描述socket的数据结构。相关的数据结构都是从内核的slab高速缓冲区中申请和释放的。
+  通过查看系统的slab信息，可以计算得出socket相关数据结构（包括epoll）内核态的消耗为2.7KB（包括epoll的消耗）。再加上SLAB数据结构对齐造成的额外开销，socket相关数据结构总共消耗3KB。
+  进程打开的socket无数据发送时，单个socket消耗3KB，有数据发送时，消耗4KB。因此内核中为每个socket连接需要消耗的内存空间为3+4=7KB。
