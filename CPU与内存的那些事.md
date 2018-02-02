@@ -8,7 +8,10 @@
           另外，80x86架构定义一个与jiffies相关的变数jiffies_64 ，此变数64位元，要等到此变数溢位可能要好几百万年。因此要等到溢位这刻发生应该很难吧。那如何经由jiffies_64取得jiffies资讯呢?事实上，jiffies被对应至jiffies_64最低的32位元。因此，经由jiffies_64可以完全不理会溢位的问题便能取得jiffies  
 
 0. CPU与各个组件之间的延迟：  
-   一般情况下大部分指令执行需要一个cpu cycles（1/3 nanoseconds）  
+   一般情况下大部分指令执行需要一个cpu cycles（1/3 nanoseconds）   
+ [cpu cache](https://lwn.net/Articles/252125/)  
+ [cpu 与内存的关系](http://www.oschina.net/translate/what-every-programmer-should-know-about-memory-part1?lang=chs&page=6#)  
+ [cpu 与内存之间的那些事](http://www.cnblogs.com/xkfz007/archive/2012/10/08/2715163.html)
 0. 一般情况下一条tcp链路占用多大内存？  
   socket：3.0K + 0.5K=3.5KB  
   建立了epoll来监听长连接的socket fd。根据epoll的实现，在64位环境下，epoll在内核中需要为每个fd消耗160Bytes[i]。
