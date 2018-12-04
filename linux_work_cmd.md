@@ -1,6 +1,7 @@
 # linux 开发常用的命令
 
 1. 性能排查指令  
+```shell
 uptime
 dmesg | tail
 vmstat 1
@@ -10,6 +11,8 @@ iostat -xz 1
 free -m
 sar -n DEV 1
 sar -n TCP,ETCP 1
+```
+  [linux sar sa1 sa2 定位性能问题](https://zhuanlan.zhihu.com/p/34223218)
 
 1. perf  
   *  perf stat -B -r 10 -p 4623  
