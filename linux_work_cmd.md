@@ -1,10 +1,11 @@
 
 # linux 开发常用的命令
+
 0. perf  
-1.perf stat -B -r 10 -p 4623  
- 2.perf record -e cycles -a -p 4623 -g  
+1. perf stat -B -r 10 -p 4623  
+2. perf record -e cycles -a -p 4623 -g  
   perf report -g  
-3.perf top -p 4623 -K    
+3. perf top -p 4623 -K    
 0. c\c++文件提示 文件开始处包含了不明中文字符，如果确认没有明文显示的中文类字符，那么可以用vi打开，然后：set nobomb ，保存即可
   通常这种情况是因为存储是采用了有bomb的utf8
 0. pmap 内存泄漏调试  
@@ -77,7 +78,7 @@ c、耗费资源，影响性能。
 
  ([epoll事件检测](https://my.oschina.net/liangzi1210/blog/160455))  
 0.  linux 内存  
-  ```shell
+```shell
 [root@server ~]# free -m
 total       used       free     shared    buffers     cached
 Mem:           249        163         86          0         10         94
@@ -105,7 +106,7 @@ buffers Buffer Cache和cached Page Cache 磁盘缓存的大小
 有了这个基础后,可以得知,我现在used为 163MB,free为86,buffer和cached分别为10,94
 ```
 0. tcpdump 抓包只输出 data部分（hex）  
-  ```shell  
+```shell  
  tcpdump -t tcp -s 0 port 9101 -i any -A -v -nn -c 10 -x 2>/dev/null|grep -v ">"|grep -v TCP|grep 0x|sed "s/0x0000:/####/g"|tr -t "\n" " "|awk  '{a="";for(i=2;i<NF;i++){ if($i=="####"){i=i+39; print a;a=""}else if(substr($i,length($i),1)!=":"){ a=a$i}} print "\n"}'|awk '{print substr($1,105)}'  
 ```  
 遇到0x0000: 则是新的一本数据包的开始；  
@@ -145,12 +146,12 @@ buffers Buffer Cache和cached Page Cache 磁盘缓存的大小
 0. linux /proc/pid/syscall
   /proc/pid/syscall可以协助定位系统调用的问题  
 
-  ```shell
+```shell
  ubuntu:~ # cat /proc/8443/syscall
   0 0x7 0x70f000 0x1000 0x0 0x7f33e1532e80 0x7f33e1532ed8 0x7fff3a6b8718 0x7f33e128cf00
 ```  
 第一个数字是系统调用号，后面是参数。不同的系统调用所需的参数个数不同。这里的字段数是按最大参数数量来的，所以不一定每个参数字段都有价值。那么怎么知道系统调用号对应哪个系统调用呢？在头文件 /usr/include/asm/unistd_64.h 中都有定义。也可以用个小脚本来快速查找：  
-  ```shell
+```shell
 #!/bin/bash
 # usage: whichsyscall <syscall_nr>
 nr="$1"
@@ -168,7 +169,7 @@ gawk '$1=="#define" && $3=="'$nr'" {sub("^__NR_","",$2);print $2}' "$file"
    0. 首先在本地分支：`git branch -D branchname`
    0. 然后 `git push origin :branchname` `注意：origin 与: 之间的空格是必须的`
 0. mysqldump innodb   
-  ```mysql
+```mysql
 mysqldump备份不锁表:加上--lock-tables=false参数,如果是innodb,则加上--single-transcation比较好。  
 ```
 0. mysql 表结构同步
@@ -183,7 +184,7 @@ mysqldump　数据库名　-uroot　-p　>　xxx.sql　
   4. 导出特定表的结构  
 mysqldump　-uroot　-p　-B　数据库名　--table　表名　>　xxx.sql　
   5. schemasync 同步表结构：  
-     ```mysql
+```mysql
 schemasync [options] <source> <target>
 
 # source/target 格式: mysql://user:pass@host:port/database
@@ -215,8 +216,8 @@ net.ipv4.tcp_syncookies = 1
 net.ipv4.tcp_max_orphans = 102400
 net.ipv4.tcp_fin_timeout = 10
 net.ipv4.tcp_timestamps = 0
-net.ipv4.tcp_tw_recycle = 1
-net.ipv4.tcp_tw_reuse = 1
+net.ipv4.tcp_tw_recycle = 1(慎用）
+net.ipv4.tcp_tw_reuse = 1（慎用）
 net.ipv4.tcp_max_tw_buckets = 30000
 net.ipv4.tcp_syncookies = 1
 net.ipv4.tcp_max_syn_backlog = 8192 
@@ -232,7 +233,7 @@ more /proc/sys/net/core/somaxconn
 echo 50000 > /proc/sys/net/core/somaxconn
 
 # 加快TCP回收
-cat /proc/sys/net/ipv4/tcp_tw_recycle # 默认值0：不自动回收
+cat /proc/sys/net/ipv4/tcp_tw_recycle # 默认值0：不自动回收，谨慎使用，会再某些特殊场景下（NAT）如果时间戳不对会导致连接连不上
 echo 1 > /proc/sys/net/ipv4/tcp_tw_recycle 
 
 # 空的TCP回收利用
