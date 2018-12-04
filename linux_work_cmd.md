@@ -1,12 +1,22 @@
-
 # linux 开发常用的命令
 
-0. perf  
-1. perf stat -B -r 10 -p 4623  
-2. perf record -e cycles -a -p 4623 -g  
-  perf report -g  
-3. perf top -p 4623 -K    
-0. c\c++文件提示 文件开始处包含了不明中文字符，如果确认没有明文显示的中文类字符，那么可以用vi打开，然后：set nobomb ，保存即可
+1. 性能排查指令  
+uptime
+dmesg | tail
+vmstat 1
+mpstat -P ALL 1
+pidstat 1
+iostat -xz 1
+free -m
+sar -n DEV 1
+sar -n TCP,ETCP 1
+
+1. perf  
+  *  perf stat -B -r 10 -p 4623  
+  * perf record -e cycles -a -p 4623 -g  
+     perf report -g  
+  * perf top -p 4623 -K    
+1. c\c++文件提示 文件开始处包含了不明中文字符，如果确认没有明文显示的中文类字符，那么可以用vi打开，然后：set nobomb ，保存即可
   通常这种情况是因为存储是采用了有bomb的utf8
 0. pmap 内存泄漏调试  
   [gdb pmap 内存泄漏检测](http://m.blog.csdn.net/article/details?id=50504608)
